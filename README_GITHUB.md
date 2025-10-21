@@ -192,7 +192,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - Email: ichsan@example.com
 
 ## 🙏 Acknowledgments
-
+ thankyou
 - React team untuk framework yang amazing
 - Framer Motion untuk animation library
 - Tailwind CSS untuk utility-first CSS
