@@ -25,6 +25,9 @@ class AudioManager {
     this.loadAudio('cow', '/assets/cow-voice.wav');
     this.loadAudio('chicken', '/assets/chicken-voice.wav');
     this.loadAudio('bird', '/assets/bird-sound.wav');
+    this.loadAudio('duck', '/assets/duck-voice.mp3');
+    this.loadAudio('goat', '/assets/goat-sound.wav'); // Suara kambing
+
     
     // Start with random track
     this.currentTrackIndex = Math.floor(Math.random() * this.musicTracks.length);
@@ -228,7 +231,7 @@ class AudioManager {
   setSoundVolume(volume) {
     this.soundVolume = Math.max(0, Math.min(1, volume));
     // Update all sound effects volume
-    ['cat', 'dog', 'cow', 'chicken', 'bird'].forEach(key => {
+    ['cat', 'dog', 'cow', 'chicken', 'bird', 'duck', 'goat'].forEach(key => {
       if (this.sounds[key]) {
         this.sounds[key].volume = this.soundVolume;
       }

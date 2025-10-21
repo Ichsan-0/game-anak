@@ -42,10 +42,10 @@ export default function VolumeControl({ className = "" }) {
   };
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative ${className}`} style={{ zIndex: 999998 }}>
       {/* Volume Control Button */}
       <motion.button
-        className="bg-white/90 p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+        className="bg-white/95 backdrop-blur-sm p-3 rounded-full shadow-2xl hover:shadow-xl transition-all duration-300 border-2 border-purple-300"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         onClick={toggleVolumePanel}
@@ -53,15 +53,24 @@ export default function VolumeControl({ className = "" }) {
         <Volume2 className="text-purple-500 w-6 h-6" />
       </motion.button>
 
-      {/* Volume Panel */}
+      {/* Volume Panel - Using absolute positioning relative to button */}
       {showVolumePanel && (
-        <motion.div
-          className="absolute top-16 right-0 bg-white/95 rounded-2xl p-4 shadow-2xl border-2 border-purple-200 z-50 min-w-[280px]"
-          initial={{ scale: 0, opacity: 0, y: -20 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0, opacity: 0, y: -20 }}
-          transition={{ type: "spring", bounce: 0.3 }}
-        >
+        <>
+          {/* Backdrop overlay - untuk menutup panel saat klik di luar */}
+          <div 
+            className="fixed inset-0"
+            style={{ zIndex: 999997 }}
+            onClick={toggleVolumePanel}
+          />
+          
+          <motion.div
+            className="absolute top-full right-0 mt-2 bg-white rounded-2xl p-4 shadow-2xl border-2 border-purple-200 min-w-[280px]"
+            style={{ zIndex: 999999 }}
+            initial={{ scale: 0, opacity: 0, y: -20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0, opacity: 0, y: -20 }}
+            transition={{ type: "spring", bounce: 0.3 }}
+          >
           <div className="space-y-4">
             {/* Header */}
             <div className="text-center">
@@ -193,6 +202,7 @@ export default function VolumeControl({ className = "" }) {
             </motion.button>
           </div>
         </motion.div>
+        </>
       )}
     </div>
   );

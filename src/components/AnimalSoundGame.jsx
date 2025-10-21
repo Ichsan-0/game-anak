@@ -11,7 +11,12 @@ const animals = [
     emoji: "🐱",
     sound: "Meow meow!",
     audioType: "cat",
-    options: ["Kucing", "Anjing", "Burung", "Sapi"]
+    options: [
+      { name: "Kucing", emoji: "🐱" },
+      { name: "Anjing", emoji: "🐶" },
+      { name: "Burung", emoji: "🐦" },
+      { name: "Sapi", emoji: "🐮" }
+    ]
   },
   {
     id: 2,
@@ -19,7 +24,12 @@ const animals = [
     emoji: "🐶",
     sound: "Woof woof!",
     audioType: "dog",
-    options: ["Ayam", "Anjing", "Kambing", "Kucing"]
+    options: [
+      { name: "Ayam", emoji: "🐔" },
+      { name: "Anjing", emoji: "🐶" },
+      { name: "Kambing", emoji: "🐐" },
+      { name: "Kucing", emoji: "🐱" }
+    ]
   },
   {
     id: 3,
@@ -27,7 +37,12 @@ const animals = [
     emoji: "🐮",
     sound: "Moo moo!",
     audioType: "cow",
-    options: ["Kuda", "Sapi", "Domba", "Babi"]
+    options: [
+      { name: "Kuda", emoji: "🐴" },
+      { name: "Sapi", emoji: "🐮" },
+      { name: "Domba", emoji: "🐑" },
+      { name: "Babi", emoji: "🐷" }
+    ]
   },
   {
     id: 4,
@@ -35,7 +50,12 @@ const animals = [
     emoji: "🐔",
     sound: "Kukuruyuk!",
     audioType: "chicken",
-    options: ["Bebek", "Burung", "Ayam", "Angsa"]
+    options: [
+      { name: "Bebek", emoji: "🦆" },
+      { name: "Burung", emoji: "🐦" },
+      { name: "Ayam", emoji: "🐔" },
+      { name: "Angsa", emoji: "🦢" }
+    ]
   },
   {
     id: 5,
@@ -43,12 +63,44 @@ const animals = [
     emoji: "🐦",
     sound: "Kicau kicau!",
     audioType: "bird",
-    options: ["Burung", "Ayam", "Bebek", "Elang"]
+    options: [
+      { name: "Burung", emoji: "🐦" },
+      { name: "Ayam", emoji: "🐔" },
+      { name: "Bebek", emoji: "🦆" },
+      { name: "Elang", emoji: "🦅" }
+    ]
+  },
+  {
+    id: 6,
+    name: "Bebek",
+    emoji: "🦆",
+    sound: "Quack quack!",
+    audioType: "duck",
+    options: [
+      { name: "Bebek", emoji: "🦆" },
+      { name: "Burung", emoji: "🐦" },
+      { name: "Ayam", emoji: "🐔" },
+      { name: "Sapi", emoji: "🐮" }
+    ]
+  },
+  {
+    id: 7,
+    name: "Kambing",
+    emoji: "🐐",
+    sound: "Mbee mbee!",
+    audioType: "goat",
+    options: [
+      { name: "Kambing", emoji: "🐐" },
+      { name: "Burung", emoji: "🐦" },
+      { name: "Sapi", emoji: "🐮" },
+      { name: "Kuda", emoji: "🐴" }
+    ]
   }
 ];
 
 export default function AnimalSoundGame({ onBack }) {
-  const [currentAnimal, setCurrentAnimal] = useState(0);
+  const [shuffledAnimals, setShuffledAnimals] = useState([]);
+  const [currentAnimalIndex, setCurrentAnimalIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -56,7 +108,13 @@ export default function AnimalSoundGame({ onBack }) {
   const [gameOver, setGameOver] = useState(false);
   const [gameWon, setGameWon] = useState(false);
 
-  const animal = animals[currentAnimal];
+  // Shuffle animals on component mount
+  useEffect(() => {
+    const shuffled = [...animals].sort(() => Math.random() - 0.5);
+    setShuffledAnimals(shuffled);
+  }, []);
+
+  const animal = shuffledAnimals[currentAnimalIndex];
 
   useEffect(() => {
     // Ensure music continues playing during game
@@ -80,10 +138,10 @@ export default function AnimalSoundGame({ onBack }) {
     setTimeout(() => {
       setShowFeedback(false);
       if (correct) {
-        if (currentAnimal === animals.length - 1) {
+        if (currentAnimalIndex === shuffledAnimals.length - 1) {
           setGameWon(true);
         } else {
-          setCurrentAnimal(currentAnimal + 1);
+          setCurrentAnimalIndex(currentAnimalIndex + 1);
         }
       } else if (lives === 1) {
         setGameOver(true);
@@ -102,7 +160,10 @@ export default function AnimalSoundGame({ onBack }) {
   };
 
   const resetGame = () => {
-    setCurrentAnimal(0);
+    // Shuffle ulang saat reset
+    const shuffled = [...animals].sort(() => Math.random() - 0.5);
+    setShuffledAnimals(shuffled);
+    setCurrentAnimalIndex(0);
     setScore(0);
     setLives(3);
     setShowFeedback(false);
@@ -161,7 +222,8 @@ export default function AnimalSoundGame({ onBack }) {
     <div className="min-h-screen bg-gradient-to-b from-blue-400 via-green-300 to-yellow-300 p-6">
       {/* Header */}
       <motion.div 
-        className="flex items-center justify-between mb-8"
+        className="flex items-center justify-between mb-8 relative"
+        style={{ zIndex: 999900 }}
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
       >
@@ -199,7 +261,7 @@ export default function AnimalSoundGame({ onBack }) {
           <motion.div 
             className="bg-gradient-to-r from-green-400 to-blue-500 h-full rounded-full"
             initial={{ width: "0%" }}
-            animate={{ width: `${((currentAnimal + 1) / animals.length) * 100}%` }}
+            animate={{ width: `${((currentAnimalIndex + 1) / shuffledAnimals.length) * 100}%` }}
             transition={{ duration: 0.5 }}
           />
         </motion.div>
@@ -207,7 +269,7 @@ export default function AnimalSoundGame({ onBack }) {
         {/* Question */}
         <motion.div
           className="text-center mb-8"
-          key={currentAnimal}
+          key={currentAnimalIndex}
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0, opacity: 0 }}
@@ -220,35 +282,24 @@ export default function AnimalSoundGame({ onBack }) {
             className="bg-white/90 rounded-3xl p-8 shadow-2xl mb-6 mx-auto max-w-md"
             whileHover={{ scale: 1.02 }}
           >
-            <motion.div
-              className="text-8xl mb-4"
-              animate={{
-                scale: [1, 1.2, 1],
-                rotate: [0, 10, -10, 0]
-              }}
-              transition={{ duration: 2, repeat: Infinity }}
-            >
-              {animal.emoji}
-            </motion.div>
-            
             <motion.button
-              className="bg-blue-500 text-white px-6 py-3 rounded-full font-bold hover:bg-blue-600 transition-colors flex items-center gap-2 mx-auto"
+              className="bg-blue-500 text-white px-8 py-4 rounded-full font-bold text-xl hover:bg-blue-600 transition-colors flex items-center gap-3 mx-auto"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={playAnimalSound}
             >
-              <Volume2 className="w-5 h-5" />
-              🔊 Dengarkan Suara!
+              <Volume2 className="w-6 h-6" />
+              Dengarkan Suara Hewan!
             </motion.button>
           </motion.div>
         </motion.div>
 
         {/* Options */}
         <div className="grid grid-cols-2 gap-4">
-          {animal.options.map((option, index) => (
+          {animal && animal.options && animal.options.map((option, index) => (
             <motion.button
-              key={option}
-              className="bg-white/90 p-6 rounded-2xl shadow-lg font-bold text-xl text-gray-700 hover:bg-white hover:scale-105 transition-all"
+              key={option.name}
+              className="bg-white/90 p-6 rounded-2xl shadow-lg hover:bg-white transition-all flex flex-col items-center justify-center gap-2"
               initial={{ scale: 0, rotate: -90 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ delay: index * 0.1, type: "spring", bounce: 0.6 }}
@@ -256,11 +307,21 @@ export default function AnimalSoundGame({ onBack }) {
               whileTap={{ scale: 0.95 }}
               onClick={() => {
                 AudioManager.playClickSound();
-                handleAnswer(option);
+                handleAnswer(option.name);
               }}
               disabled={showFeedback}
             >
-              {option}
+              <motion.span 
+                className="text-6xl"
+                whileHover={{
+                  scale: [1, 1.2, 1],
+                  rotate: [0, 10, -10, 0]
+                }}
+                transition={{ duration: 0.5 }}
+              >
+                {option.emoji}
+              </motion.span>
+              <span className="font-bold text-lg text-gray-700">{option.name}</span>
             </motion.button>
           ))}
         </div>
