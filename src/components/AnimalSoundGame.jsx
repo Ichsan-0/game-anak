@@ -11,6 +11,7 @@ const animals = [
     emoji: "🐱",
     sound: "Meow meow!",
     audioType: "cat",
+    voiceOverName: "kucing", // Voice over tersedia
     options: [
       { name: "Kucing", emoji: "🐱" },
       { name: "Anjing", emoji: "🐶" },
@@ -24,6 +25,7 @@ const animals = [
     emoji: "🐶",
     sound: "Woof woof!",
     audioType: "dog",
+    voiceOverName: null, // Tidak ada voice over
     options: [
       { name: "Ayam", emoji: "🐔" },
       { name: "Anjing", emoji: "🐶" },
@@ -37,6 +39,7 @@ const animals = [
     emoji: "🐮",
     sound: "Moo moo!",
     audioType: "cow",
+    voiceOverName: null, // Tidak ada voice over
     options: [
       { name: "Kuda", emoji: "🐴" },
       { name: "Sapi", emoji: "🐮" },
@@ -50,6 +53,7 @@ const animals = [
     emoji: "🐔",
     sound: "Kukuruyuk!",
     audioType: "chicken",
+    voiceOverName: null, // Tidak ada voice over
     options: [
       { name: "Bebek", emoji: "🦆" },
       { name: "Burung", emoji: "🐦" },
@@ -63,6 +67,7 @@ const animals = [
     emoji: "🐦",
     sound: "Kicau kicau!",
     audioType: "bird",
+    voiceOverName: "burung", // Voice over tersedia
     options: [
       { name: "Burung", emoji: "🐦" },
       { name: "Ayam", emoji: "🐔" },
@@ -76,6 +81,7 @@ const animals = [
     emoji: "🦆",
     sound: "Quack quack!",
     audioType: "duck",
+    voiceOverName: null, // Tidak ada voice over
     options: [
       { name: "Bebek", emoji: "🦆" },
       { name: "Burung", emoji: "🐦" },
@@ -89,11 +95,40 @@ const animals = [
     emoji: "🐐",
     sound: "Mbee mbee!",
     audioType: "goat",
+    voiceOverName: null, // Tidak ada voice over
     options: [
       { name: "Kambing", emoji: "🐐" },
       { name: "Burung", emoji: "🐦" },
       { name: "Sapi", emoji: "🐮" },
       { name: "Kuda", emoji: "🐴" }
+    ]
+  },
+  {
+    id: 8,
+    name: "Kelinci",
+    emoji: "🐰",
+    sound: "Squeak squeak!",
+    audioType: null, // Tidak ada suara binatang
+    voiceOverName: "kelinci", // Voice over tersedia
+    options: [
+      { name: "Kelinci", emoji: "🐰" },
+      { name: "Sapi", emoji: "🐮" },
+      { name: "Kambing", emoji: "🐐" },
+      { name: "Anjing", emoji: "🐶" }
+    ]
+  },
+  {
+    id: 9,
+    name: "Kupu-Kupu",
+    emoji: "🦋",
+    sound: "Flap flap!",
+    audioType: null, // Tidak ada suara binatang
+    voiceOverName: "kupu-kupu", // Voice over tersedia
+    options: [
+      { name: "Kupu-Kupu", emoji: "🦋" },
+      { name: "Lebah", emoji: "🐝" },
+      { name: "Burung", emoji: "🐦" },
+      { name: "Sapi", emoji: "🐮" }
     ]
   }
 ];
@@ -101,7 +136,10 @@ const animals = [
 export default function AnimalSoundGame({ onBack }) {
   const [shuffledAnimals, setShuffledAnimals] = useState([]);
   const [currentAnimalIndex, setCurrentAnimalIndex] = useState(0);
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(() => {
+    const savedScore = localStorage.getItem('animalSoundGameScore');
+    return savedScore ? parseInt(savedScore, 10) : 0;
+  });
   const [lives, setLives] = useState(3);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
@@ -121,6 +159,11 @@ export default function AnimalSoundGame({ onBack }) {
     AudioManager.enableAutoMusic();
   }, []);
 
+  // Save score to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('animalSoundGameScore', score.toString());
+  }, [score]);
+
   const handleAnswer = (selectedAnswer) => {
     const correct = selectedAnswer === animal.name;
     setIsCorrect(correct);
@@ -129,9 +172,11 @@ export default function AnimalSoundGame({ onBack }) {
     // Play audio feedback
     if (correct) {
       AudioManager.playSuccessSound();
+      AudioManager.playCorrectVoiceOver(); // Play random voice over
       setScore(score + 100);
     } else {
       AudioManager.playErrorSound();
+      AudioManager.playWrongVoiceOver(); // Play random wrong voice over
       setLives(lives - 1);
     }
 
@@ -151,7 +196,14 @@ export default function AnimalSoundGame({ onBack }) {
 
   const playAnimalSound = () => {
     AudioManager.resumeAudioContext(); // Resume if suspended
-    AudioManager.playAnimalSound(animal.audioType);
+    
+    // Play voice over first, then animal sound (if exists)
+    if (animal.voiceOverName) {
+      AudioManager.playAnimalVoiceOver(animal.voiceOverName, animal.audioType);
+    } else if (animal.audioType) {
+      // If no voice over, just play animal sound
+      AudioManager.playAnimalSound(animal.audioType);
+    }
   };
 
   const handleBackClick = () => {

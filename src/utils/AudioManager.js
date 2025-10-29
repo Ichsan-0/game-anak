@@ -8,7 +8,7 @@ class AudioManager {
     this.musicVolume = 0.4; // Reduced default volume
     this.soundVolume = 0.7; // 70% default
     this.currentMusicTrack = null;
-    this.musicTracks = ['enjoy', 'walen'];
+    this.musicTracks = ['enjoy', 'walen', 'baby', 'happy'];
     this.currentTrackIndex = 0;
     this.isInitialized = false;
     this.initializeAudio();
@@ -16,8 +16,10 @@ class AudioManager {
 
   initializeAudio() {
     // Preload background music
-    this.loadAudio('enjoy', '/assets/Enjoy.mp3');
-    this.loadAudio('walen', '/assets/Walen - Gameboy (freetouse.com).mp3');
+    this.loadAudio('enjoy', '/assets/backsound/Enjoy.mp3');
+    this.loadAudio('walen', '/assets/backsound/Walen - Gameboy (freetouse.com).mp3');
+    this.loadAudio('baby', '/assets/backsound/baby-baby-kids-children-music-419319.mp3');
+    this.loadAudio('happy', '/assets/backsound/kids-happy-335134.mp3');
     
     // Preload animal sounds
     this.loadAudio('cat', '/assets/cat-voice.wav');
@@ -28,6 +30,31 @@ class AudioManager {
     this.loadAudio('duck', '/assets/duck-voice.mp3');
     this.loadAudio('goat', '/assets/goat-sound.wav'); // Suara kambing
 
+    // Preload voice over untuk jawaban benar
+    this.loadAudio('correct1', '/assets/suara_benar/benar 1 (wow jawabanmu benar).mp3');
+    this.loadAudio('correct2', '/assets/suara_benar/benar 2 (benar kamu hebat).mp3');
+    this.loadAudio('correct3', '/assets/suara_benar/benar 3 (kamu luar biasa).mp3');
+    this.loadAudio('correct4', '/assets/suara_benar/Benar 4 (wow keren kamu benar).mp3');
+    this.correctVoiceOvers = ['correct1', 'correct2', 'correct3', 'correct4'];
+    
+    // Preload voice over untuk jawaban salah
+    this.loadAudio('wrong1', '/assets/suara_salah/Salah 1 (yah jawabanmu belum tepat).mp3');
+    this.loadAudio('wrong2', '/assets/suara_salah/Salah 2 ( jawabanmu salah, coba lagi ya).mp3');
+    this.loadAudio('wrong3', '/assets/suara_salah/Salah 3 (salah, bukan itu jawabannya).mp3');
+    this.loadAudio('wrong4', '/assets/suara_salah/Salah 4 (salah, coba perhatikan petunjuknya).mp3');
+    this.wrongVoiceOvers = ['wrong1', 'wrong2', 'wrong3', 'wrong4'];
+    
+    // Preload voice over petunjuk hewan
+    this.loadAudio('voiceover_kucing', '/assets/voiceover_animal/Kucing.mp3');
+    this.loadAudio('voiceover_burung', '/assets/voiceover_animal/Burung.mp3');
+    this.loadAudio('voiceover_kelinci', '/assets/voiceover_animal/Kelinci.mp3');
+    this.loadAudio('voiceover_kupu-kupu', '/assets/voiceover_animal/Kupu-kupu.mp3');
+    this.loadAudio('voiceover_singa', '/assets/voiceover_animal/Singa.mp3');
+    this.loadAudio('voiceover_gajah', '/assets/voiceover_animal/Gajah.mp3');
+    this.loadAudio('voiceover_monyet', '/assets/voiceover_animal/Monyet.mp3');
+    this.loadAudio('voiceover_ikan', '/assets/voiceover_animal/Ikan.mp3');
+    this.loadAudio('voiceover_jerapah', '/assets/voiceover_animal/Jerapah.mp3');
+    this.loadAudio('voiceover_kura-kura', '/assets/voiceover_animal/Kura-kura.mp3');
     
     // Start with random track
     this.currentTrackIndex = Math.floor(Math.random() * this.musicTracks.length);
@@ -38,10 +65,12 @@ class AudioManager {
     const audio = new Audio();
     audio.src = src;
     audio.preload = 'auto';
-    audio.volume = key === 'enjoy' || key === 'walen' ? this.musicVolume : this.soundVolume;
+    // Check if it's a music track
+    const isMusicTrack = this.musicTracks.includes(key);
+    audio.volume = isMusicTrack ? this.musicVolume : this.soundVolume;
     
     // Setup auto-next for music
-    if (key === 'enjoy' || key === 'walen') {
+    if (isMusicTrack) {
       audio.addEventListener('ended', () => {
         if (this.musicEnabled) {
           this.playNextTrack();
@@ -75,6 +104,32 @@ class AudioManager {
       sound.currentTime = 0; // Reset to beginning
       sound.volume = this.soundVolume;
       sound.play().catch(e => console.warn('Audio play failed:', e));
+    }
+  }
+
+  // Play animal voice over with optional animal sound after
+  playAnimalVoiceOver(animalName, animalSoundType = null) {
+    if (!this.soundEnabled) return;
+    
+    const voiceOverKey = `voiceover_${animalName.toLowerCase()}`;
+    const voiceOver = this.sounds[voiceOverKey];
+    
+    if (voiceOver) {
+      voiceOver.currentTime = 0;
+      voiceOver.volume = this.soundVolume;
+      
+      // Play voice over first
+      voiceOver.play().catch(e => console.warn('Voice over play failed:', e));
+      
+      // If animal sound exists, play it after voice over ends
+      if (animalSoundType && this.sounds[animalSoundType]) {
+        voiceOver.onended = () => {
+          this.playAnimalSound(animalSoundType);
+        };
+      }
+    } else if (animalSoundType) {
+      // If no voice over, just play animal sound
+      this.playAnimalSound(animalSoundType);
     }
   }
 
@@ -189,6 +244,36 @@ class AudioManager {
     }
   }
 
+  // Play random voice over untuk jawaban benar
+  playCorrectVoiceOver() {
+    if (!this.soundEnabled) return;
+    
+    const randomIndex = Math.floor(Math.random() * this.correctVoiceOvers.length);
+    const voiceOverKey = this.correctVoiceOvers[randomIndex];
+    const voiceOver = this.sounds[voiceOverKey];
+    
+    if (voiceOver) {
+      voiceOver.currentTime = 0;
+      voiceOver.volume = this.soundVolume;
+      voiceOver.play().catch(e => console.warn('Voice over play failed:', e));
+    }
+  }
+
+  // Play random voice over untuk jawaban salah
+  playWrongVoiceOver() {
+    if (!this.soundEnabled) return;
+    
+    const randomIndex = Math.floor(Math.random() * this.wrongVoiceOvers.length);
+    const voiceOverKey = this.wrongVoiceOvers[randomIndex];
+    const voiceOver = this.sounds[voiceOverKey];
+    
+    if (voiceOver) {
+      voiceOver.currentTime = 0;
+      voiceOver.volume = this.soundVolume;
+      voiceOver.play().catch(e => console.warn('Wrong voice over play failed:', e));
+    }
+  }
+
   playErrorSound() {
     if (!this.soundEnabled) return;
     
@@ -221,7 +306,7 @@ class AudioManager {
       this.currentMusicTrack.volume = this.musicVolume;
     }
     // Update all music tracks volume
-    ['enjoy', 'walen'].forEach(key => {
+    this.musicTracks.forEach(key => {
       if (this.sounds[key]) {
         this.sounds[key].volume = this.musicVolume;
       }
@@ -231,7 +316,16 @@ class AudioManager {
   setSoundVolume(volume) {
     this.soundVolume = Math.max(0, Math.min(1, volume));
     // Update all sound effects volume
-    ['cat', 'dog', 'cow', 'chicken', 'bird', 'duck', 'goat'].forEach(key => {
+    const soundKeys = [
+      'cat', 'dog', 'cow', 'chicken', 'bird', 'duck', 'goat', 
+      'correct1', 'correct2', 'correct3', 'correct4', 
+      'wrong1', 'wrong2', 'wrong3', 'wrong4',
+      'voiceover_kucing', 'voiceover_burung', 'voiceover_kelinci', 'voiceover_kupu-kupu',
+      'voiceover_singa', 'voiceover_gajah', 'voiceover_monyet', 'voiceover_ikan',
+      'voiceover_jerapah', 'voiceover_kura-kura'
+    ];
+    
+    soundKeys.forEach(key => {
       if (this.sounds[key]) {
         this.sounds[key].volume = this.soundVolume;
       }

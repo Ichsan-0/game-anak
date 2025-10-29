@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Star, Heart } from "lucide-react";
 import AudioManager from "../utils/AudioManager";
 import VolumeControl from "./VolumeControl";
+import { DragClone, useDragClone } from "../utils/dragClone";
 
 // Data hewan dan makanannya
 const animalFoodData = [
@@ -75,16 +76,23 @@ const animalFoodData = [
 export default function AnimalMatchingGame({ onBack }) {
     const [shuffledAnimals, setShuffledAnimals] = useState([]);
     const [currentAnimalIndex, setCurrentAnimalIndex] = useState(0);
-    const [score, setScore] = useState(0);
+    const [score, setScore] = useState(() => {
+        const savedScore = localStorage.getItem('animalMatchingGameScore');
+        return savedScore ? parseInt(savedScore, 10) : 0;
+    });
     const [lives, setLives] = useState(3);
     const [gameOver, setGameOver] = useState(false);
     const [gameWon, setGameWon] = useState(false);
     const [draggedFood, setDraggedFood] = useState(null);
+    const [touchedFood, setTouchedFood] = useState(null);
     const [foodOptions, setFoodOptions] = useState([]);
     const [showFeedback, setShowFeedback] = useState(false);
     const [isCorrect, setIsCorrect] = useState(false);
     const [showFact, setShowFact] = useState(false);
     const [showCloseNote, setShowCloseNote] = useState(false);
+    
+    // Drag clone for visual feedback
+    const { dragClone, position, startDrag, endDrag } = useDragClone();
 
     // Shuffle animals on mount
     useEffect(() => {
@@ -128,6 +136,49 @@ export default function AnimalMatchingGame({ onBack }) {
         );
     }
 
+    const checkMatch = (food) => {
+        if (!food) return;
+
+        // Check if correct match
+        if (food.id === animal.id) {
+            // Correct!
+            setIsCorrect(true);
+            setShowFeedback(true);
+            setShowFact(true);
+            AudioManager.playSuccessSound();
+            AudioManager.playCorrectVoiceOver(); // Play random voice over
+            setScore(prev => prev + 100);
+
+            setTimeout(() => {
+                setShowFeedback(false);
+                setShowFact(false);
+                if (currentAnimalIndex === shuffledAnimals.length - 1) {
+                    setGameWon(true);
+                } else {
+                    setCurrentAnimalIndex(prev => prev + 1);
+                }
+            }, 4000);
+        } else {
+            // Wrong!
+            setIsCorrect(false);
+            setShowFeedback(true);
+            AudioManager.playErrorSound();
+            AudioManager.playWrongVoiceOver(); // Play random wrong voice over
+            
+            setLives(prev => {
+                const newLives = prev - 1;
+                if (newLives === 0) {
+                    setTimeout(() => setGameOver(true), 2500);
+                }
+                return newLives;
+            });
+
+            setTimeout(() => {
+                setShowFeedback(false);
+            }, 2500);
+        }
+    };
+
     const handleDragStart = (e, food) => {
         setDraggedFood(food);
         e.dataTransfer.effectAllowed = "move";
@@ -140,52 +191,39 @@ export default function AnimalMatchingGame({ onBack }) {
 
     const handleDrop = (e) => {
         e.preventDefault();
-        if (!draggedFood) return;
-
-        // Check if correct match
-        if (draggedFood.id === animal.id) {
-            // Correct!
-            setIsCorrect(true);
-            setShowFeedback(true);
-            setShowFact(true);
-            AudioManager.playSuccessSound();
-            setScore(prev => prev + 100);
-
-            setTimeout(() => {
-                setShowFeedback(false);
-                // leave showFact open so user can read; it can close automatically or via outside click
-                // Move to next animal after a delay if you want auto-advance; here we keep modal open then advance when closed
-                // For this change we'll advance after hiding the modal when user closes or after 3.5s auto-close:
-                setTimeout(() => {
-                    setShowFact(false);
-                    setShowCloseNote(false);
-                    if (currentAnimalIndex === shuffledAnimals.length - 1) {
-                        setGameWon(true);
-                    } else {
-                        setCurrentAnimalIndex(prev => prev + 1);
-                    }
-                }, 3500);
-            }, 300);
-        } else {
-            // Wrong!
-            setIsCorrect(false);
-            setShowFeedback(true);
-            AudioManager.playErrorSound();
-            
-            setLives(prev => {
-                const newLives = prev - 1;
-                if (newLives === 0) {
-                    setTimeout(() => setGameOver(true), 1500);
-                }
-                return newLives;
-            });
-
-            setTimeout(() => {
-                setShowFeedback(false);
-            }, 1500);
+        if (draggedFood) {
+            checkMatch(draggedFood);
+            setDraggedFood(null);
         }
+    };
 
-        setDraggedFood(null);
+    // Touch handlers for mobile with visual feedback
+    const handleTouchStart = (e, food) => {
+        setTouchedFood(food);
+        const touch = e.touches[0];
+        
+        // Create clone content for visual feedback
+        const cloneContent = (
+            <div className="text-6xl animate-pulse">
+                {food.food}
+            </div>
+        );
+        
+        startDrag(cloneContent, touch.clientX, touch.clientY);
+    };
+
+    const handleTouchEnd = (e) => {
+        if (!touchedFood) return;
+
+        const touch = e.changedTouches[0];
+        const element = document.elementFromPoint(touch.clientX, touch.clientY);
+        
+        if (element && element.closest('[data-droppable="true"]')) {
+            checkMatch(touchedFood);
+        }
+        
+        setTouchedFood(null);
+        endDrag(); // End drag clone
     };
 
     const handleBackClick = () => {
@@ -327,6 +365,7 @@ export default function AnimalMatchingGame({ onBack }) {
                         className="bg-white/90 rounded-3xl p-8 shadow-2xl border-4 border-dashed border-purple-400 min-w-[280px]"
                         onDragOver={handleDragOver}
                         onDrop={handleDrop}
+                        data-droppable="true"
                         whileHover={{ scale: 1.02, borderColor: "#a855f7" }}
                     >
                         <div className="text-center">
@@ -355,13 +394,15 @@ export default function AnimalMatchingGame({ onBack }) {
                 </motion.div>
 
                 {/* Food Options */}
-                <div className="flex gap-6 flex-wrap justify-center">
+                <div className="flex gap-4 justify-center overflow-x-auto pb-2 w-full max-w-full px-2">
                     {foodOptions.map((foodItem, index) => (
                         <motion.div
                             key={`${foodItem.id}-${index}`}
-                            className="bg-white/90 rounded-2xl p-6 shadow-xl cursor-grab active:cursor-grabbing border-4 border-white"
+                            className="bg-white/90 rounded-2xl p-4 shadow-xl cursor-grab active:cursor-grabbing border-4 border-white flex-shrink-0"
                             draggable
                             onDragStart={(e) => handleDragStart(e, foodItem)}
+                            onTouchStart={(e) => handleTouchStart(e, foodItem)}
+                            onTouchEnd={handleTouchEnd}
                             initial={{ scale: 0, rotate: 90 }}
                             animate={{ scale: 1, rotate: 0 }}
                             transition={{ delay: index * 0.1 }}
@@ -369,107 +410,56 @@ export default function AnimalMatchingGame({ onBack }) {
                             whileDrag={{ scale: 1.2, rotate: 10 }}
                         >
                             <div className="text-center">
-                                <div className="text-6xl mb-2">{foodItem.food}</div>
-                                <p className="text-sm font-bold text-gray-700">{foodItem.foodName}</p>
+                                <div className="text-5xl mb-2">{foodItem.food}</div>
+                                <p className="text-xs font-bold text-gray-700 whitespace-nowrap">{foodItem.foodName}</p>
                             </div>
                         </motion.div>
                     ))}
                 </div>
             </div>
 
-            {/* Feedback */}
+            {/* Feedback and Fact Combined - Center */}
             <AnimatePresence>
                 {showFeedback && (
                     <motion.div
-                        className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none"
+                        className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                     >
                         <motion.div
-                            className={`text-8xl ${isCorrect ? 'animate-bounce' : 'animate-pulse'}`}
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            exit={{ scale: 0 }}
+                            className={`${isCorrect ? 'bg-green-500 border-4 border-green-400' : 'bg-white border-4 border-red-400'} rounded-3xl p-8 shadow-2xl text-center max-w-md w-full`}
+                            initial={{ scale: 0, y: 20 }}
+                            animate={{ scale: 1, y: 0 }}
+                            exit={{ scale: 0, y: 20 }}
+                            transition={{ type: "spring", bounce: 0.5 }}
                         >
-                            {isCorrect ? "🎉" : "❌"}
+                            <div className="text-8xl mb-4">
+                                {isCorrect ? "🎉" : "😔"}
+                            </div>
+                            <h3 className={`text-3xl font-bold mb-4 ${isCorrect ? 'text-white' : 'text-red-600'}`}>
+                                {isCorrect ? "Benar Sekali!" : "Salah!"}
+                            </h3>
+                            {isCorrect ? (
+                                showFact && (
+                                    <>
+                                        <div className="border-t-2 border-white/30 my-3"></div>
+                                        <p className="text-sm font-semibold mb-1 text-white">💡 Tahukah Kamu?</p>
+                                        <p className="text-base font-semibold text-white">{animal.fact}</p>
+                                    </>
+                                )
+                            ) : (
+                                <p className="text-xl text-gray-600">
+                                    Jawaban yang benar adalah {animal.foodName}
+                                </p>
+                            )}
                         </motion.div>
                     </motion.div>
                 )}
             </AnimatePresence>
-
-            {/* Fact Modal (centered) + overlay close handling */}
-            <AnimatePresence>
-                {showFact && isCorrect && (
-                    <>
-                        {/* Overlay: klik di luar modal akan menutup modal */}
-                        <motion.div
-                            key="overlay"
-                            className="fixed inset-0 bg-black/50 z-40"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => {
-                                setShowFact(false);
-                                setShowCloseNote(true);
-                                setTimeout(() => setShowCloseNote(false), 1400);
-                            }}
-                        />
-
-                        {/* Modal content centered */}
-                        <motion.div
-                            key="factModal"
-                            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                        >
-                            <motion.div
-                                className="bg-white rounded-2xl shadow-xl p-6 max-w-md w-full text-center"
-                                onClick={(e) => e.stopPropagation()} // mencegah overlay click ketika klik di modal
-                                initial={{ y: 20 }}
-                                animate={{ y: 0 }}
-                                exit={{ y: 20 }}
-                            >
-                                <div className="flex flex-col items-center">
-                                    <div className="text-6xl mb-2">🎉</div>
-                                    <div className="text-2xl font-bold mb-2">Selamat!</div>
-                                    <div className="text-sm text-gray-600 mb-3">Kamu memberi {animal.name} makanan yang tepat.</div>
-                                </div>
-
-                                <div className="bg-gray-50 p-4 rounded-lg">
-                                    <div className="text-gray-700 text-left">
-                                        <strong>Fakta Menarik:</strong>
-                                        <p className="mt-2">{animal.fact}</p>
-                                    </div>
-                                </div>
-
-                                <div className="mt-4 flex justify-center">
-                                    <button
-                                        onClick={() => setShowFact(false)}
-                                        className="bg-blue-500 text-white px-4 py-2 rounded-full"
-                                    >
-                                        Tutup
-                                    </button>
-                                </div>
-                                <p className="text-xs text-gray-400 mt-3">Klik di luar untuk menutup</p>
-                            </motion.div>
-                        </motion.div>
-                    </>
-                )}
-
-                {/* Keterangan singkat saat modal ditutup via overlay */}
-                {showCloseNote && (
-                    <motion.div
-                        className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-60 bg-black/80 text-white px-4 py-2 rounded-full"
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 20 }}
-                    >
-                        Ditutup
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            
+            {/* Drag Clone Visual Feedback */}
+            <DragClone content={dragClone} position={position} />
         </div>
     );
 }

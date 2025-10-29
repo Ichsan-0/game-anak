@@ -1,10 +1,15 @@
-import { Sun } from "lucide-react";
+import { Settings, Info } from "lucide-react";
 import { motion } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import AudioManager from "../utils/AudioManager";
 import VolumeControl from "./VolumeControl";
+import { GuideModal, ResetConfirmModal, CreditsModal } from "./SharedModals";
 
 export default function HomeScreen({ onStartGame }) {
+  const [showGuide, setShowGuide] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showCredits, setShowCredits] = useState(false);
+
   useEffect(() => {
     // Ensure music is playing when entering home screen
     AudioManager.enableAutoMusic();
@@ -16,7 +21,29 @@ export default function HomeScreen({ onStartGame }) {
     onStartGame();
   };
 
+  const handleResetScore = () => {
+    AudioManager.playClickSound();
+    setShowResetConfirm(true);
+  };
+
+  const confirmResetScore = () => {
+    // Reset semua score
+    localStorage.removeItem('animalPuzzleGameScore');
+    localStorage.removeItem('planetPuzzleGameScore');
+    localStorage.removeItem('plantPuzzleGameScore');
+    localStorage.removeItem('animalMatchingGameScore');
+    localStorage.removeItem('plantMatchingGameScore');
+    localStorage.removeItem('animalSoundGameScore');
+    localStorage.removeItem('plantShadowMatchingGameScore');
+    localStorage.removeItem('planetMatchingGameScore');
+    
+    AudioManager.playSuccessSound();
+    setShowResetConfirm(false);
+    setShowGuide(false);
+  };
+
   return (
+    
     <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden bg-gradient-to-b from-gray-100 to-white">
       
       {/* Matahari di kiri atas */}
@@ -55,9 +82,26 @@ export default function HomeScreen({ onStartGame }) {
           className="bg-white/90 p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
           whileHover={{ scale: 1.1, rotate: 180 }}
           whileTap={{ scale: 0.95 }}
-          onClick={() => AudioManager.playClickSound()}
+          onClick={() => {
+            AudioManager.playClickSound();
+            setShowGuide(true);
+          }}
+          title="Panduan Bermain"
         >
-          <Sun className="text-yellow-500 w-6 h-6" />
+          <Settings className="text-gray-700 w-6 h-6" />
+        </motion.button>
+
+        <motion.button 
+          className="bg-white/90 p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => {
+            AudioManager.playClickSound();
+            setShowCredits(true);
+          }}
+          title="Kreator & Syarat Ketentuan"
+        >
+          <Info className="text-blue-600 w-6 h-6" />
         </motion.button>
         
         <VolumeControl />
@@ -309,6 +353,11 @@ export default function HomeScreen({ onStartGame }) {
       >
         <div className="text-5xl">🌻</div>
       </motion.div>
+
+      {/* Modals from SharedModals */}
+      <GuideModal showGuide={showGuide} setShowGuide={setShowGuide} handleResetScore={handleResetScore} />
+      <ResetConfirmModal showResetConfirm={showResetConfirm} setShowResetConfirm={setShowResetConfirm} confirmResetScore={confirmResetScore} />
+      <CreditsModal showCredits={showCredits} setShowCredits={setShowCredits} />
     </div>
   );
 }

@@ -10,45 +10,126 @@ const animalPuzzles = [
     id: 1,
     name: "Kucing",
     image: "/assets/puzzle/kucing.jpg",
-    audioType: "cat", // Sesuai dengan AudioManager
+    audioType: "cat",
     difficulty: "easy",
-    gridSize: { rows: 2, cols: 2 }, // 4 pieces - mudah
+    gridSize: { rows: 2, cols: 2 },
     totalPieces: 4
   },
   {
     id: 2,
     name: "Kambing", 
     image: "/assets/puzzle/kambing.jpg",
-    audioType: "goat", // Suara kambing asli!
+    audioType: "goat",
     difficulty: "medium",
-    gridSize: { rows: 2, cols: 3 }, // 6 pieces - sedang
+    gridSize: { rows: 2, cols: 3 },
     totalPieces: 6
   },
   {
     id: 3,
     name: "Gajah",
     image: "/assets/puzzle/gajah.jpg",
-    audioType: "cow", // Using cow sound as substitute untuk gajah
+    audioType: "cow",
     difficulty: "easy",
-    gridSize: { rows: 2, cols: 2 }, // 4 pieces - mudah
+    gridSize: { rows: 2, cols: 2 },
     totalPieces: 4
   },
   {
     id: 4,
     name: "Kucing Kedua",
     image: "/assets/puzzle/kucing2.jpg",
-    audioType: "cat", // Sesuai dengan AudioManager
+    audioType: "cat",
     difficulty: "medium",
-    gridSize: { rows: 2, cols: 3 }, // 6 pieces - sedang  
+    gridSize: { rows: 2, cols: 3 },
     totalPieces: 6
   },
   {
     id: 5,
     name: "Sapi",
     image: "/assets/puzzle/sapi.jpg",
-    audioType: "cow", // Suara sapi asli!
+    audioType: "cow",
     difficulty: "easy",
-    gridSize: { rows: 2, cols: 2 }, // 4 pieces - mudah
+    gridSize: { rows: 2, cols: 2 },
+    totalPieces: 4
+  },
+  {
+    id: 6,
+    name: "Hewan 1",
+    image: "/assets/puzzle/1.jpg",
+    audioType: "bird",
+    difficulty: "easy",
+    gridSize: { rows: 2, cols: 2 },
+    totalPieces: 4
+  },
+  {
+    id: 7,
+    name: "Hewan 2",
+    image: "/assets/puzzle/2.jpg",
+    audioType: "cat",
+    difficulty: "medium",
+    gridSize: { rows: 2, cols: 3 },
+    totalPieces: 6
+  },
+  {
+    id: 8,
+    name: "Hewan 3",
+    image: "/assets/puzzle/3.jpg",
+    audioType: "dog",
+    difficulty: "easy",
+    gridSize: { rows: 2, cols: 2 },
+    totalPieces: 4
+  },
+  {
+    id: 9,
+    name: "Hewan 4",
+    image: "/assets/puzzle/4.jpg",
+    audioType: "cow",
+    difficulty: "medium",
+    gridSize: { rows: 2, cols: 3 },
+    totalPieces: 6
+  },
+  {
+    id: 10,
+    name: "Hewan 5",
+    image: "/assets/puzzle/5.jpg",
+    audioType: "goat",
+    difficulty: "easy",
+    gridSize: { rows: 2, cols: 2 },
+    totalPieces: 4
+  },
+  {
+    id: 11,
+    name: "Hewan 6",
+    image: "/assets/puzzle/6.jpg",
+    audioType: "duck",
+    difficulty: "medium",
+    gridSize: { rows: 2, cols: 3 },
+    totalPieces: 6
+  },
+  {
+    id: 12,
+    name: "Hewan 7",
+    image: "/assets/puzzle/7.jpg",
+    audioType: "chicken",
+    difficulty: "easy",
+    gridSize: { rows: 2, cols: 2 },
+    totalPieces: 4
+  },
+  {
+    id: 13,
+    name: "Hewan 8",
+    image: "/assets/puzzle/8.jpg",
+    audioType: "bird",
+    difficulty: "medium",
+    gridSize: { rows: 2, cols: 3 },
+    totalPieces: 6
+  },
+  {
+    id: 14,
+    name: "Hewan 9",
+    image: "/assets/puzzle/9.jpg",
+    audioType: "cat",
+    difficulty: "easy",
+    gridSize: { rows: 2, cols: 2 },
     totalPieces: 4
   }
 ];
@@ -57,7 +138,10 @@ export default function AnimalPuzzleGame({ onBack }) {
   const [shuffledPuzzles, setShuffledPuzzles] = useState([]);
   const [currentPuzzleIndex, setCurrentPuzzleIndex] = useState(0);
   const [puzzlePieces, setPuzzlePieces] = useState([]);
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(() => {
+    const savedScore = localStorage.getItem('animalPuzzleGameScore');
+    return savedScore ? parseInt(savedScore, 10) : 0;
+  });
   const [lives, setLives] = useState(3);
   const [gameOver, setGameOver] = useState(false);
   const [gameWon, setGameWon] = useState(false);
@@ -103,6 +187,11 @@ export default function AnimalPuzzleGame({ onBack }) {
     return () => clearTimeout(previewTimer);
   }, [currentPuzzleIndex]);
 
+  // Save score to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('animalPuzzleGameScore', score.toString());
+  }, [score]);
+
   // Loading state while puzzles are being shuffled
   if (!puzzle || shuffledPuzzles.length === 0) {
     return (
@@ -119,7 +208,7 @@ export default function AnimalPuzzleGame({ onBack }) {
     );
   }
 
-  const initializePuzzle = () => {
+  const initializePuzzle = (showPreviewOnInit = true) => {
     if (!puzzle) return;
     
     // Create puzzle pieces based on grid size
@@ -146,7 +235,7 @@ export default function AnimalPuzzleGame({ onBack }) {
     setMoves(0);
     setTimeElapsed(0);
     setIsCompleted(false);
-    setShowPreview(true);
+    setShowPreview(showPreviewOnInit);
   };
 
   const handlePieceSwap = (index1, index2) => {
@@ -198,7 +287,7 @@ export default function AnimalPuzzleGame({ onBack }) {
   };
 
   const resetPuzzle = () => {
-    initializePuzzle();
+    initializePuzzle(false); // Don't show preview on reset
     AudioManager.playClickSound();
   };
 
@@ -218,7 +307,7 @@ export default function AnimalPuzzleGame({ onBack }) {
         return newLives;
       });
     }
-    initializePuzzle();
+    initializePuzzle(false); // Don't show preview on shuffle
     AudioManager.playClickSound();
   };
 
@@ -233,10 +322,14 @@ export default function AnimalPuzzleGame({ onBack }) {
     onBack();
   };
 
-  // Drag and drop handlers
+  // Drag and drop handlers with touch support
   const handleDragStart = (e, index) => {
     setDraggedItem(index);
     e.dataTransfer.effectAllowed = "move";
+    // Add visual feedback
+    if (e.target) {
+      e.target.style.opacity = '0.5';
+    }
   };
 
   const handleDragOver = (e) => {
@@ -249,6 +342,46 @@ export default function AnimalPuzzleGame({ onBack }) {
     if (draggedItem !== null && draggedItem !== dropIndex) {
       handlePieceSwap(draggedItem, dropIndex);
     }
+    setDraggedItem(null);
+  };
+  
+  const handleDragEnd = (e) => {
+    if (e.target) {
+      e.target.style.opacity = '1';
+    }
+    setDraggedItem(null);
+  };
+  
+  // Touch handlers for mobile with proper drop detection
+  const handleTouchStart = (e, index) => {
+    if (showPreview || isCompleted) return;
+    setDraggedItem(index);
+    // Don't preventDefault here to avoid passive event listener warning
+  };
+  
+  const handleTouchMove = (e) => {
+    if (draggedItem === null) return;
+    // Prevent scrolling only when actually dragging
+    if (e.cancelable) {
+      e.preventDefault();
+    }
+  };
+  
+  const handleTouchEnd = (e) => {
+    if (draggedItem === null) return;
+    
+    const touch = e.changedTouches[0];
+    const element = document.elementFromPoint(touch.clientX, touch.clientY);
+    
+    // Find the target piece element
+    const targetPiece = element?.closest('[data-piece-index]');
+    if (targetPiece) {
+      const targetIndex = parseInt(targetPiece.getAttribute('data-piece-index'));
+      if (targetIndex !== draggedItem && !isNaN(targetIndex)) {
+        handlePieceSwap(draggedItem, targetIndex);
+      }
+    }
+    
     setDraggedItem(null);
   };
 
@@ -309,10 +442,10 @@ export default function AnimalPuzzleGame({ onBack }) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-400 via-blue-300 to-purple-300 p-4 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-green-400 via-blue-300 to-purple-300 p-2 flex flex-col">
       {/* Header */}
       <motion.div 
-        className="flex items-center justify-between mb-6 relative"
+        className="flex items-center justify-between mb-2 relative"
         style={{ zIndex: 999900 }}
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -342,22 +475,22 @@ export default function AnimalPuzzleGame({ onBack }) {
 
       {/* Game Info */}
         <motion.div
-          className="text-center mb-6"
+          className="text-center mb-1"
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.4 }} // Lebih cepat untuk anak 4 tahun
         >
-          <h1 className="text-4xl font-bold text-white mb-2 drop-shadow-lg">
+          <h1 className="text-3xl font-bold text-white mb-1 drop-shadow-lg">
             🧩 Puzzle {puzzle.name}
           </h1>
-          <div className="flex justify-center gap-4 text-white font-semibold">
+          <div className="flex justify-center gap-4 text-white font-semibold text-sm">
             <span>⏱️ {formatTime(timeElapsed)}</span>
             <span>🔄 {moves} gerakan</span>
             <span>🧩 {puzzle.totalPieces} potongan</span>
           </div>
         </motion.div>      {/* Action Buttons */}
       <motion.div
-        className="flex justify-center gap-3 mb-6"
+        className="flex justify-center gap-3 mb-1"
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.3 }}
@@ -394,22 +527,23 @@ export default function AnimalPuzzleGame({ onBack }) {
       </motion.div>
 
       {/* Puzzle Grid - Diperbesar dan dipusatkan untuk anak 4 tahun */}
-      <div className="flex-1 flex justify-center items-center px-4 py-6">
+      <div className="flex-1 flex justify-center items-center px-2 py-0">
         <motion.div
-          className={`grid gap-4 bg-white/25 p-8 rounded-3xl backdrop-blur-sm shadow-2xl border-2 border-white/30`}
+          className={`grid gap-0 bg-white/25 p-2 rounded-2xl backdrop-blur-sm shadow-2xl border-2 border-white/30`}
           style={{ 
             gridTemplateColumns: `repeat(${puzzle.gridSize.cols}, 1fr)`,
-            maxWidth: puzzle.totalPieces === 4 ? '420px' : '520px', // Diperbesar lagi
+            maxWidth: puzzle.totalPieces === 4 ? 'min(90vw, 400px)' : 'min(90vw, 500px)',
             width: '100%',
-            minHeight: puzzle.totalPieces === 4 ? '420px' : '420px' // Memastikan container persegi
+            aspectRatio: puzzle.totalPieces === 4 ? '1' : `${puzzle.gridSize.cols}/${puzzle.gridSize.rows}`
           }}
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.4 }}
+          transition={{ delay: 0.15, duration: 0.3 }}
         >
           {puzzlePieces.map((piece, index) => (
             <motion.div
               key={`${piece.id}-${index}`}
+              data-piece-index={index}
               className={`
                 aspect-square bg-white rounded-xl shadow-lg cursor-pointer
                 overflow-hidden border-3 border-white/60
@@ -417,17 +551,26 @@ export default function AnimalPuzzleGame({ onBack }) {
                 ${draggedItem === index ? 'opacity-50 scale-95' : ''}
                 ${isCompleted && piece.correctPosition === piece.currentPosition ? 'ring-4 ring-green-400' : ''}
                 min-h-[100px] min-w-[100px]
+                touch-none
               `}
               draggable={!showPreview && !isCompleted}
               onDragStart={(e) => handleDragStart(e, index)}
+              onDragEnd={handleDragEnd}
               onDragOver={handleDragOver}
               onDrop={(e) => handleDrop(e, index)}
+              onTouchStart={(e) => handleTouchStart(e, index)}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
               onClick={() => handlePieceSwap(index, (index + 1) % puzzlePieces.length)}
               whileHover={{ scale: showPreview || isCompleted ? 1 : 1.03 }}
               whileTap={{ scale: showPreview || isCompleted ? 1 : 0.97 }}
               initial={{ scale: 0, rotate: 90 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ delay: index * 0.05 + 0.3, type: "spring", bounce: 0.4, duration: 0.4 }}
+              animate={{ 
+                scale: draggedItem === index ? 1.1 : 1, 
+                rotate: draggedItem === index ? 5 : 0,
+                opacity: draggedItem === index ? 0.7 : 1 
+              }}
+              transition={{ delay: index * 0.03 + 0.2, type: "spring", bounce: 0.3, duration: 0.25 }}
             >
               <div
                 className="w-full h-full bg-cover bg-no-repeat"

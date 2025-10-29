@@ -1,7 +1,9 @@
-import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, Settings, Info } from "lucide-react";
+import { useState } from "react";
 import AudioManager from "../utils/AudioManager";
 import VolumeControl from "./VolumeControl";
+import { GuideModal, ResetConfirmModal, CreditsModal } from "./SharedModals";
 
 const animalGames = [
   {
@@ -41,6 +43,30 @@ const animalGames = [
 ];
 
 export default function AnimalGameSubmenu({ onBack, onSelectGame }) {
+  const [showGuide, setShowGuide] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showCredits, setShowCredits] = useState(false);
+
+  const handleResetScore = () => {
+    AudioManager.playClickSound();
+    setShowResetConfirm(true);
+  };
+
+  const confirmResetScore = () => {
+    localStorage.removeItem('animalPuzzleGameScore');
+    localStorage.removeItem('planetPuzzleGameScore');
+    localStorage.removeItem('plantPuzzleGameScore');
+    localStorage.removeItem('animalMatchingGameScore');
+    localStorage.removeItem('plantMatchingGameScore');
+    localStorage.removeItem('animalSoundGameScore');
+    localStorage.removeItem('plantShadowMatchingGameScore');
+    localStorage.removeItem('planetMatchingGameScore');
+    
+    AudioManager.playSuccessSound();
+    setShowResetConfirm(false);
+    setShowGuide(false);
+  };
+
   const handleGameSelect = (gameType) => {
     AudioManager.playClickSound();
     onSelectGame(gameType);
@@ -53,19 +79,6 @@ export default function AnimalGameSubmenu({ onBack, onSelectGame }) {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-300 via-yellow-200 to-green-200 p-6 relative overflow-hidden">
-      {/* Background elements (gentle float) */}
-      <div className="absolute inset-0">
-        {[...Array(12)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute text-3xl opacity-18"
-            style={{ left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%` }}
-            animate={{ y: [0, -10 + Math.random() * -8, 0], scale: [0.88, 1.03, 0.88] }}
-            transition={{ duration: 5 + Math.random() * 4, repeat: Infinity, ease: 'easeInOut', delay: Math.random() * 2 }}
-          >{['🦁','🐯','🐨','🐼','🦊','🐺','🐸','🐵'][Math.floor(Math.random()*8)]}</motion.div>
-        ))}
-      </div>
-
       {/* Header */}
       <motion.div className="flex items-center justify-between mb-8 relative" style={{ zIndex: 999900 }} initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6 }}>
         <motion.button onClick={handleBackClick} className="bg-white/90 p-3 rounded-full shadow-lg flex items-center gap-2 hover:bg-white transition-all" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
@@ -73,7 +86,35 @@ export default function AnimalGameSubmenu({ onBack, onSelectGame }) {
           <span className="text-blue-600 font-semibold">Kembali</span>
         </motion.button>
         
-        <VolumeControl />
+        <div className="flex items-center gap-3">
+          <motion.button 
+            className="bg-white/90 p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+            whileHover={{ scale: 1.1, rotate: 180 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => {
+              AudioManager.playClickSound();
+              setShowGuide(true);
+            }}
+            title="Panduan Bermain"
+          >
+            <Settings className="text-gray-700 w-6 h-6" />
+          </motion.button>
+
+          <motion.button 
+            className="bg-white/90 p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => {
+              AudioManager.playClickSound();
+              setShowCredits(true);
+            }}
+            title="Kreator & Syarat Ketentuan"
+          >
+            <Info className="text-blue-600 w-6 h-6" />
+          </motion.button>
+
+          <VolumeControl />
+        </div>
       </motion.div>
 
       {/* Title */}
@@ -103,14 +144,10 @@ export default function AnimalGameSubmenu({ onBack, onSelectGame }) {
         ))}
       </div>
 
-      {/* Fun Animation at Bottom */}
-      <motion.div className="mt-12 text-center relative z-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.6 }}>
-        <div className="flex justify-center gap-4 text-5xl">
-          {['🐶','🐱','🐭','🐹','🐰'].map((emoji, idx) => (
-            <motion.span key={idx} animate={{ y: [0, -8, 0], scale: [1, 1.08, 1] }} transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: idx * 0.25 }}>{emoji}</motion.span>
-          ))}
-        </div>
-      </motion.div>
+      {/* Modals */}
+      <GuideModal showGuide={showGuide} setShowGuide={setShowGuide} handleResetScore={handleResetScore} />
+      <ResetConfirmModal showResetConfirm={showResetConfirm} setShowResetConfirm={setShowResetConfirm} confirmResetScore={confirmResetScore} />
+      <CreditsModal showCredits={showCredits} setShowCredits={setShowCredits} />
     </div>
   );
 }
