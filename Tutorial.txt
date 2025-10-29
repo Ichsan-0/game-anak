@@ -1,0 +1,230 @@
+# 🌟 Game Edukasi: Taman Ciptaan Tuhan
+
+## 📋 Deskripsi
+Game edukasi interaktif untuk anak-anak yang mengajarkan tentang hewan, tumbuhan, dan alam semesta.
+
+**Teknologi:**
+- React 19.2.0
+- Tailwind CSS 3.4.0
+- Framer Motion 12.23.24
+
+**Demo Live:** https://gameanak.ichsanhub.site/
+
+---
+
+## 🌐 Cara Deploy di Hosting
+
+### Langkah-Langkah:
+1. **Build project** terlebih dahulu dengan perintah:
+   ```bash
+   npm run build
+   ```
+
+2. **Ekstrak folder `build`** yang sudah dihasilkan
+
+3. **Upload ke hosting:**
+   - Masuk ke cPanel atau File Manager hosting Anda
+   - Buka folder `public_html` (untuk domain utama) atau folder subdomain
+   - Upload semua isi folder `build` ke dalam folder tersebut
+   - Pastikan file `index.html` berada di root folder
+
+4. **Akses website** melalui domain/subdomain Anda
+
+**Catatan:** File `build.zip` tidak disertakan di repository karena ukurannya besar. Anda perlu build sendiri.
+
+---
+
+## 💻 Cara Menjalankan di Lokal
+
+### Prasyarat:
+- Node.js versi 14 atau lebih baru
+- npm atau yarn package manager
+- Git (opsional)
+
+### Langkah-Langkah:
+
+#### 1. Clone Repository
+Buka terminal (Command Prompt, Git Bash, PowerShell, atau VS Code Terminal), lalu jalankan:
+```bash
+git clone https://github.com/Ichsan-0/game-anak.git
+```
+
+Atau download ZIP dari GitHub dan ekstrak.
+
+#### 2. Masuk ke Folder Project
+```bash
+cd game-anak
+```
+
+#### 3. Cek Instalasi Node.js dan npm
+Pastikan Node.js dan npm sudah terinstal:
+```bash
+node -v
+npm -v
+```
+
+Jika belum terinstal, download dan install dari: https://nodejs.org (pilih versi LTS)
+
+#### 4. Install Dependencies
+Jalankan perintah berikut untuk menginstal semua package yang diperlukan:
+```bash
+npm install
+```
+
+Tunggu hingga proses selesai (mungkin memakan waktu beberapa menit).
+
+#### 5. Jalankan Development Server
+Setelah instalasi selesai, jalankan:
+```bash
+npm start
+```
+
+#### 6. Buka di Browser
+Project akan otomatis terbuka di browser pada alamat:
+```
+http://localhost:3000
+```
+
+Jika tidak otomatis terbuka, buka browser dan ketik alamat tersebut secara manual.
+
+#### 7. Mulai Development
+- Edit source code di folder `src/`
+- Perubahan akan otomatis ter-refresh di browser (Hot Reload)
+- Komponen utama ada di `src/components/`
+
+---
+
+## 📁 Struktur Folder Penting
+
+```
+game-anak/
+├── public/              # File statis (images, audio, video)
+│   └── assets/          # Aset game (hewan, tanaman, planet)
+├── src/
+│   ├── components/      # Komponen React
+│   │   ├── Homescreen.jsx
+│   │   ├── GameMenu.jsx
+│   │   ├── SharedModals.jsx
+│   │   ├── AnimalSoundGame.jsx
+│   │   ├── AnimalPuzzleGame.jsx
+│   │   ├── AnimalMatchingGame.jsx
+│   │   ├── PlantShadowMatchingGame.jsx
+│   │   ├── PlantPuzzleGame.jsx
+│   │   ├── PlanetMatchingGame.jsx
+│   │   └── PlanetPuzzleGame.jsx
+│   ├── utils/           # Utility functions
+│   │   ├── AudioManager.js
+│   │   └── dragClone.js
+│   ├── App.jsx          # Router utama
+│   └── index.css        # Styling global
+├── package.json         # Dependencies
+└── README.md            # Dokumentasi lengkap
+```
+
+---
+
+## 🛠️ Perintah-Perintah Penting
+
+| Perintah | Deskripsi |
+|----------|-----------|
+| `npm start` | Menjalankan development server |
+| `npm run build` | Build untuk production |
+| `npm test` | Menjalankan test |
+| `npm run eject` | Eject konfigurasi (tidak dapat dibalik!) |
+
+---
+
+## 🎮 Fitur Game
+
+### 🐾 Dunia Hewan (3 Game)
+1. **Tebak Suara Hewan** - Menebak hewan dari suara yang diputar
+2. **Puzzle Hewan** - Menyusun puzzle gambar hewan (3x3)
+3. **Cocokkan Hewan** - Mencocokkan hewan dengan bayangannya
+
+### 🌱 Dunia Tumbuhan (2 Game)
+1. **Cocokkan Bayangan Tanaman** - Mencocokkan tanaman dengan siluet
+2. **Puzzle Tanaman** - Menyusun puzzle gambar tanaman (3x3)
+
+### 🌌 Alam Semesta (2 Game)
+1. **Susun Tata Surya** - Menyusun planet sesuai urutan dari matahari
+2. **Puzzle Planet** - Menyusun puzzle gambar planet (3x3)
+
+---
+
+## 🎵 Fitur Audio
+
+- Background music otomatis
+- Sound effects (click, success, error)
+- Voice-over untuk feedback
+- Volume control terpisah untuk music dan sound
+- 12 audio suara hewan asli
+
+---
+
+## 📱 Responsive Design
+
+Game sudah dioptimalkan untuk:
+- ✅ Mobile (touch support)
+- ✅ Tablet
+- ✅ Desktop (drag & drop)
+
+---
+
+## 🐛 Troubleshooting
+
+### Port 3000 sudah digunakan
+```bash
+# Windows
+netstat -ano | findstr :3000
+taskkill /PID <PID_NUMBER> /F
+
+# Mac/Linux
+lsof -ti:3000 | xargs kill -9
+```
+
+### Error saat npm install
+```bash
+# Hapus node_modules dan package-lock.json
+rm -rf node_modules package-lock.json
+
+# Install ulang
+npm install
+```
+
+### Build error
+```bash
+# Clear cache
+npm cache clean --force
+
+# Install ulang dependencies
+npm install
+
+# Build lagi
+npm run build
+```
+
+---
+
+## 👥 Tim Pengembang
+
+**Programmer:** Muhammad Ichsan, S.Kom  
+**Desain Grafis:** Muttaqin Hatta, S.Kom  
+**Institusi:** UIN Ar-Raniry Banda Aceh
+
+---
+
+## 📞 Kontak & Dukungan
+
+- **Repository:** https://github.com/Ichsan-0/game-anak
+- **Demo:** https://gameanak.ichsanhub.site/
+- **Issues:** https://github.com/Ichsan-0/game-anak/issues
+
+---
+
+## 📄 Lisensi
+
+Untuk informasi lengkap, lihat file `README.md`
+
+---
+
+**Selamat Mencoba! 🎉**

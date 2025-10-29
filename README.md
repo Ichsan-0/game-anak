@@ -1,3 +1,6 @@
+## Repositories Github : https://github.com/Ichsan-0/game-anak.git
+## Aplikasi siap uji coba di hosting pribadi : https://gameanak.ichsanhub.site/
+
 # 🌟 Taman Ciptaan Tuhan - Game Edukasi Anak 
 
 Sebuah aplikasi game edukasi interaktif untuk anak-anak yang mengajarkan tentang hewan, tumbuhan, dan alam semesta dengan cara yang menyenangkan!
